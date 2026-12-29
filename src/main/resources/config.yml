@@ -1,0 +1,89 @@
+# ============================================================
+#  GrapplingHook  -  Paper 1.20.1
+# ============================================================
+#  改完配置后执行 /grapplinghook reload 生效（或重启服务端）。
+#
+#  物品：钩爪 —— 外观是一根钓鱼竿（带附魔光效、不可损坏、不能用来越野钓鱼）。
+#        右键：朝准星方向抛出钩爪（抛物线飞行，不需要对着方块），命中方块/生物后把玩家拉过去。
+#        再右键 / 潜行 / 受伤：松开。飞满 distance 上限还是空气：自动收回。
+#
+#  合成：       [线] [红石] [线]
+#               [钻石][钓鱼竿][钻石]
+#               [线] [红石] [线]
+#        中间必须是一根"普通"钓鱼竿（成品钩爪不能再拿去合成，防止刷物品）。
+
+range:
+  # 钩爪的飞行距离上限（格）。飞满这个距离还没命中任何东西就收回。
+  max: 40.0
+
+hook:
+  # 抛出初速（格/刻，20 刻 = 1 秒）。1.9 ≈ 38 格/秒。
+  launch-speed: 1.9
+  # 重力（格/刻²），钩爪因此走抛物线：
+  #   0.035 → 40 格外大约下坠 7~8 格，稍微抬一点准星即可（推荐）
+  #   0.0   → 完全直线，指哪打哪
+  #   0.05  → 和箭差不多，抛物线很明显
+  gravity: 0.035
+  # 飞行阶段最长刻数，超过就自动收回（防止钩爪一直飞）。
+  max-flight-ticks: 120
+
+pull:
+  # 拉拽的最大速度（格/刻）。
+  speed: 1.8
+  # 距离越远拉得越快：实际速度 = min(speed, 0.30 + 距离 * acceleration)。
+  acceleration: 0.22
+  # 命中点比这个距离还近时只收回、不拉人（贴脸钩一下再被拽一下很别扭）。
+  # 应当 ≥ arrive-distance。
+  min-distance: 3.0
+  # 距离钩爪这么近时就松钩，避免被拉进方块里。
+  arrive-distance: 2.0
+  # 单次钩住后最长拉拽刻数（240 刻 = 12 秒）。
+  max-attach-ticks: 240
+  # 到达目标时额外向上弹一下的速度（0 = 关闭）。爬墙收尾的手感更好。
+  arrival-upward-boost: 0.38
+
+cooldown:
+  # 松开钩爪后多少刻才能再次使用（20 刻 = 1 秒）。
+  ticks: 15
+  # 松钩后多久内免疫摔落伤害（毫秒）。
+  fall-protection-millis: 5000
+
+effects:
+  # 显示从手到钩爪之间的绳索粒子。
+  rope-particles: true
+  # 播放音效。
+  sounds: true
+  # 在动作栏（物品栏上方）显示状态提示。
+  action-bar: true
+
+behaviour:
+  # 允许钩住生物/实体（钩住后会跟着实体移动）。
+  entity-grapple: true
+  # 受到伤害时自动松开。
+  release-on-damage: true
+  # 潜行时松开。
+  release-on-sneak: true
+  # 传送 / 换世界时松开。
+  release-on-teleport: true
+  # 手里没有钩爪就自动松开。
+  require-item-in-hand: true
+  # true = 需要 grapplinghook.use 权限才能使用（该权限默认所有人都有）。
+  require-permission: false
+
+diagnostics:
+  # 右键"没反应"时打开它：把每一次到插件的交互都打到控制台，包括被忽略的情况
+  # （没名字手、被别的插件取消、物品没被识别成钩爪）。打开后右键一次空气，控制台会打印：
+  #   [debug] Steve PlayerInteractEvent action=RIGHT_CLICK_AIR hand=HAND cancelled=false main=FISHING_RODx1
+  #   [cast]  Steve via click/RIGHT_CLICK_AIR/HAND -> throw
+  # 如果连一行 [debug] 都没有，说明服务端根本没把这次右键发给插件；如果只有 [debug]
+  # 没有 [cast]，那行日志会写明是被哪一步挡住的。排查完记得关掉。
+  log-casts: false
+
+  # 配方匹配上但格子还没摆对时，给玩家一条聊天提示（每个玩家每次打开工作台只提示一次），
+  # 例如「【钩爪】配方：中间 1 根普通钓鱼竿；上下 2 格红石；左右 2 格钻石；四角 4 根线」。
+  # 关掉后"配方没装"和"材料不对"在游戏里都是空的结果槽，不好排查。
+  warn-on-invalid-grid: true
+
+  # 把每次被拒绝的格子（9 格的材料和数量）打到控制台。
+  # 玩家反馈"配方合不出来"时打开它，日志里能直接看到服务端到底收到了什么。
+  log-rejected-grids: false

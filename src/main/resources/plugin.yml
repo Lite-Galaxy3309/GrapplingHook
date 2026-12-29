@@ -1,0 +1,21 @@
+name: ${project.name}
+version: ${project.version}
+main: com.minecwork.grapplinghook.GrapplingHookPlugin
+api-version: '1.20'
+description: ${project.description}
+author: minecwork
+
+commands:
+  grapplinghook:
+    description: GrapplingHook admin commands (reload / give / info / check)
+    usage: /grapplinghook <reload|give|info|check>
+    permission: grapplinghook.admin
+    aliases: [gh, grapple]
+
+permissions:
+  grapplinghook.admin:
+    description: Allows reloading the config, giving the hook and inspecting items
+    default: op
+  grapplinghook.use:
+    description: Allows using the grappling hook (only checked when behaviour.require-permission is true)
+    default: true
